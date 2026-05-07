@@ -1,0 +1,183 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.*;
+
+public class AplikasiBarang extends JFrame {
+
+    // Stack
+    Stack<Barang> dataBarang = new Stack<>();
+
+    // GUI Component
+    JTextField txtKode = new JTextField();
+    JTextField txtNama = new JTextField();
+    JTextField txtStok = new JTextField();
+    JTextField txtCari = new JTextField();
+
+    DefaultListModel model = new DefaultListModel();
+    JList list = new JList(model);
+
+    JButton btnTambah = new JButton("Tambah");
+    JButton btnHapus = new JButton("Hapus");
+    JButton btnCari = new JButton("Cari");
+    JButton btnSort = new JButton("Sort Stok");
+
+    public AplikasiBarang() {
+
+        setTitle("Aplikasi Stok Barang");
+        setSize(500,500);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        JPanel pInput = new JPanel(new GridLayout(4,2));
+
+        pInput.add(new JLabel("Kode Barang"));
+        pInput.add(txtKode);
+
+        pInput.add(new JLabel("Nama Barang"));
+        pInput.add(txtNama);
+
+        pInput.add(new JLabel("Jumlah Stok"));
+        pInput.add(txtStok);
+
+        pInput.add(btnTambah);
+        pInput.add(btnHapus);
+
+        add(pInput, BorderLayout.NORTH);
+
+        add(new JScrollPane(list), BorderLayout.CENTER);
+
+        JPanel pBawah = new JPanel(new GridLayout(2,2));
+
+        pBawah.add(txtCari);
+        pBawah.add(btnCari);
+
+        pBawah.add(btnSort);
+
+        add(pBawah, BorderLayout.SOUTH);
+
+        // Tombol Tambah
+        btnTambah.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+
+                try {
+
+                    String kode = txtKode.getText();
+                    String nama = txtNama.getText();
+                    int stok = Integer.parseInt(txtStok.getText());
+
+                    Barang brg = new Barang(kode, nama, stok);
+
+                    // PUSH STACK
+                    dataBarang.push(brg);
+
+                    tampilData();
+
+                    System.out.println("Data berhasil ditambah");
+
+                } catch(Exception ex) {
+
+                    JOptionPane.showMessageDialog(null,
+                            "Input stok harus angka");
+
+                }
+
+            }
+        });
+
+        // Tombol Hapus
+        btnHapus.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+
+                try {
+
+                    if(dataBarang.empty()) {
+
+                        throw new Exception("Data kosong");
+
+                    }
+
+                    // POP STACK
+                    dataBarang.pop();
+
+                    tampilData();
+
+                    System.out.println("Data berhasil dihapus");
+
+                } catch(Exception ex) {
+
+                    JOptionPane.showMessageDialog(null,
+                            ex.getMessage());
+
+                }
+
+            }
+        });
+
+        // Searching
+        btnCari.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+
+                String cari = txtCari.getText().toLowerCase();
+
+                model.clear();
+
+                for(Barang b : dataBarang) {
+
+                    if(b.nama.toLowerCase().contains(cari)) {
+
+                        model.addElement(b.tampilBarang());
+
+                    }
+
+                }
+
+            }
+        });
+
+        // Sorting
+        btnSort.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+
+                Collections.sort(dataBarang,
+                        new Comparator<Barang>() {
+
+                    @Override
+                    public int compare(Barang o1, Barang o2) {
+
+                        return o1.stok - o2.stok;
+
+                    }
+
+                });
+
+                tampilData();
+
+            }
+        });
+
+    }
+
+    // Method tampil data
+    public void tampilData() {
+
+        model.clear();
+
+        for(Barang b : dataBarang) {
+
+            model.addElement(b.tampilBarang());
+
+        }
+
+    }
+
+    public static void main(String[] args) {
+
+        new AplikasiBarang().setVisible(true);
+
+    }
+}
